@@ -60,6 +60,7 @@ function getAdminPageFromHash(): AdminPage {
  * @param onLogout Callback xử lý khi Quản trị viên đăng xuất
  */
 export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [page, setPageState] = useState<AdminPage>(getAdminPageFromHash);
 
   const setPage = (newPage: AdminPage) => {
@@ -190,9 +191,11 @@ export default function AdminDashboard({ onLogout }: { onLogout: () => void }) {
   const [bc, title] = breadcrumbs[page] || ["", ""]
 
   return (
-    <div className="manager-portal-shell flex w-full h-screen bg-slate-50 dark:bg-[#0f172a] transition-colors duration-300 font-sans text-slate-900 dark:text-white selection:bg-rose-500 selection:text-white overflow-hidden">
-      <Sidebar page={page} setPage={setPage} onLogout={onLogout} />
+    <div className={`responsive-portal-shell manager-portal-shell relative flex w-full h-screen bg-slate-50 dark:bg-[#0f172a] transition-colors duration-300 font-sans text-slate-900 dark:text-white selection:bg-rose-500 selection:text-white overflow-hidden${mobileMenuOpen ? " mobile-menu-open" : ""}`}>
+      {mobileMenuOpen && <button type="button" className="portal-mobile-backdrop" aria-label="Đóng menu" onClick={() => setMobileMenuOpen(false)} />}
+      <Sidebar page={page} setPage={(next) => { setMobileMenuOpen(false); setPage(next) }} onLogout={onLogout} />
       <div className="flex flex-col flex-1 min-w-0 h-full">
+        <button type="button" className="portal-mobile-menu-trigger" aria-label="Mở menu điều hướng" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>☰ <span>Menu</span></button>
         <TopBar breadcrumb={bc} title={title} onProfileClick={() => setPage("profile")} onNotificationClick={handleNotificationClick} />
         <div className="manager-page-content flex-1 overflow-y-auto p-6 lg:p-8">
           <PageTransition pageKey={page}>

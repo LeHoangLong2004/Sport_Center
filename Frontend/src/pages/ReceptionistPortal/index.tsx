@@ -55,6 +55,7 @@ function getReceptionistPageFromHash(): Page {
  * @param onExit Callback khi lễ tân thoát hoặc đăng xuất
  */
 export default function ReceptionistPortal({ onExit }: { onExit: () => void }) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [page, setPageState] = useState<Page>(getReceptionistPageFromHash);
 
   const setPage = (newPage: Page) => {
@@ -160,9 +161,11 @@ export default function ReceptionistPortal({ onExit }: { onExit: () => void }) {
   const { bc, title, shift } = breadcrumbs[page]
 
   return (
-    <div className="flex w-full h-screen bg-slate-50 dark:bg-[#0f172a] transition-colors duration-300 font-sans text-slate-900 dark:text-white selection:bg-emerald-600 selection:text-white overflow-hidden">
-      <Sidebar page={page} onNavigate={setPage} onLogout={onExit} />
+    <div className={`responsive-portal-shell receptionist-portal-shell relative flex w-full h-screen bg-slate-50 dark:bg-[#0f172a] transition-colors duration-300 font-sans text-slate-900 dark:text-white selection:bg-emerald-600 selection:text-white overflow-hidden${mobileMenuOpen ? " mobile-menu-open" : ""}`}>
+      {mobileMenuOpen && <button type="button" className="portal-mobile-backdrop" aria-label="Đóng menu" onClick={() => setMobileMenuOpen(false)} />}
+      <Sidebar page={page} onNavigate={(next) => { setMobileMenuOpen(false); setPage(next) }} onLogout={onExit} />
       <div className="flex flex-col flex-1 min-w-0 h-full">
+        <button type="button" className="portal-mobile-menu-trigger" aria-label="Mở menu điều hướng" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>☰ <span>Menu</span></button>
         <TopBar breadcrumb={bc} title={title} shiftLabel={shift} onProfileClick={() => setPage("profile")} onNavigate={setPage} />
         <div className="flex-1 overflow-y-auto p-6 lg:p-8">
           <PageTransition pageKey={page}>

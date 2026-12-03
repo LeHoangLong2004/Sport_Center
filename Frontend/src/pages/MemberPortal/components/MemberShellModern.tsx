@@ -18,6 +18,7 @@ interface Props {
 }
 
 export default function MemberShellModern({ currentScreen, onNavigate, onLogout, children }: Props) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isDark, setIsDark] = useState(() => {
     return (
       document.documentElement.classList.contains("dark") ||
@@ -170,7 +171,7 @@ export default function MemberShellModern({ currentScreen, onNavigate, onLogout,
   };
 
   return (
-    <div className="flex w-full h-screen overflow-hidden bg-slate-50 dark:bg-[#0f172a] transition-colors duration-300 font-sans text-slate-900 dark:text-white selection:bg-emerald-500 selection:text-white">
+    <div className={`responsive-portal-shell member-portal-shell relative flex w-full h-screen overflow-hidden bg-slate-50 dark:bg-[#0f172a] transition-colors duration-300 font-sans text-slate-900 dark:text-white selection:bg-emerald-500 selection:text-white${mobileMenuOpen ? " mobile-menu-open" : ""}`}>
       {/* Toast popup */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-[100] px-4 py-3 rounded-2xl bg-slate-900 text-white dark:bg-emerald-500 dark:text-slate-950 font-bold text-xs shadow-2xl flex items-center gap-2.5 animate-fadeIn">
@@ -180,17 +181,19 @@ export default function MemberShellModern({ currentScreen, onNavigate, onLogout,
       )}
 
       {/* SIDEBAR */}
+      {mobileMenuOpen && <button type="button" className="portal-mobile-backdrop" aria-label="Đóng menu" onClick={() => setMobileMenuOpen(false)} />}
       <MemberSidebar
         currentScreen={currentScreen}
         userName={userName}
         userTier={userTier}
         avatarUrl={avatarUrl}
-        onNavigate={onNavigate}
+        onNavigate={(next) => { setMobileMenuOpen(false); onNavigate(next) }}
         onLogout={handleLogout}
       />
 
       {/* MAIN WORKSPACE */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+        <button type="button" className="portal-mobile-menu-trigger" aria-label="Mở menu điều hướng" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>☰ <span>Menu</span></button>
         <MemberTopBar
           currentScreen={currentScreen}
           userName={userName}
