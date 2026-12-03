@@ -22,6 +22,7 @@
 @import "./styles/global-21.css";
 @import "./styles/global-22.css";
 @import "./styles/manager-portal.css";
+@import "./styles/responsive.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
